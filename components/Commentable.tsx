@@ -42,6 +42,8 @@ import {
   type PostIDLessCommentDto,
 } from '~/db/dto/comment.dto'
 import { url } from '~/lib'
+import { jsonOrError } from '~/lib/fetch-json'
+import { showApiError } from '~/lib'
 import { parseDisplayName } from '~/lib/string'
 
 dayjs.extend(relativeTime)
@@ -117,7 +119,7 @@ function Root({ className, blockId }: CommentableProps) {
           parentId: blogPostState.replyingTo?.id,
         }),
       })
-      const data: CommentDto = await res.json()
+      const data: CommentDto = await jsonOrError<CommentDto>(res)
       return data
     },
     {
@@ -129,6 +131,9 @@ function Root({ className, blockId }: CommentableProps) {
         })
 
         window.dispatchEvent(new CustomEvent('clear-comment'))
+      },
+      onError: (err) => {
+        showApiError(err)
       },
     }
   )

@@ -67,7 +67,8 @@ export async function GET(req: NextRequest, { params }: Params) {
       )
     )
   } catch (error) {
-    return NextResponse.json({ error }, { status: 400 })
+    const message = (error as Error)?.message ?? 'Bad request'
+    return NextResponse.json({ error: message }, { status: 400 })
   }
 }
 
@@ -169,6 +170,7 @@ export async function POST(req: NextRequest, { params }: Params) {
       parentId: hashedParentId,
     } satisfies CommentDto)
   } catch (error) {
-    return NextResponse.json({ error }, { status: 400 })
+    const message = (error as Error)?.message ?? 'Bad request'
+    return NextResponse.json({ error: message }, { status: 400 })
   }
 }

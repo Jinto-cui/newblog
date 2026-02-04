@@ -14,13 +14,17 @@ const server = z.object({
   SITE_NOTIFICATION_EMAIL_TO: z.string().optional(),
 })
 
+// 客户端可访问的环境变量：
+// - 这些变量会在浏览器端使用，因此需要以 `NEXT_PUBLIC_` 前缀声明
+// - 新增 `NEXT_PUBLIC_BACKEND_API_BASE_URL` 用于指定 Java 后端的基础地址
 const client = z.object({
-  NEXT_PUBLIC_SANITY_PROJECT_ID: z.string().min(1),
-  NEXT_PUBLIC_SANITY_DATASET: z.string().min(1),
-  NEXT_PUBLIC_SANITY_USE_CDN: z.boolean(),
-  NEXT_PUBLIC_SITE_URL: z.string().min(1),
-  NEXT_PUBLIC_SITE_EMAIL_FROM: z.string().min(1),
+  NEXT_PUBLIC_SANITY_PROJECT_ID: z.string().optional(),
+  NEXT_PUBLIC_SANITY_DATASET: z.string().optional(),
+  NEXT_PUBLIC_SANITY_USE_CDN: z.boolean().optional().default(false),
+  NEXT_PUBLIC_SITE_URL: z.string().optional().default('http://localhost:3000'),
+  NEXT_PUBLIC_SITE_EMAIL_FROM: z.string().optional().default('dev@example.com'),
   NEXT_PUBLIC_SITE_LINK_PREVIEW_ENABLED: z.boolean().optional().default(false),
+  NEXT_PUBLIC_BACKEND_API_BASE_URL: z.string().optional(),
 })
 
 /**
@@ -40,10 +44,12 @@ const processEnv = {
   NEXT_PUBLIC_SANITY_DATASET: process.env.NEXT_PUBLIC_SANITY_DATASET,
   NEXT_PUBLIC_SANITY_USE_CDN: process.env.NEXT_PUBLIC_SANITY_USE_CDN == 'true',
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  // 将 `process.env` 的值解构到统一的 `processEnv` 对象中，便于校验
   NEXT_PUBLIC_SITE_EMAIL_FROM: process.env.NEXT_PUBLIC_SITE_EMAIL_FROM,
   NEXT_PUBLIC_SITE_LINK_PREVIEW_ENABLED: process.env.NEXT_PUBLIC_SITE_LINK_PREVIEW_ENABLED == 'true',
   LINK_PREVIEW_API_BASE_URL: process.env.LINK_PREVIEW_API_BASE_URL,
   SITE_NOTIFICATION_EMAIL_TO: process.env.SITE_NOTIFICATION_EMAIL_TO,
+  NEXT_PUBLIC_BACKEND_API_BASE_URL: process.env.NEXT_PUBLIC_BACKEND_API_BASE_URL,
 }
 
 // Don't touch the part below

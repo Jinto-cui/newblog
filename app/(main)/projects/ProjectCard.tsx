@@ -16,6 +16,9 @@ import { type Project } from '~/sanity/schemas/project'
 
 export function ProjectCard({ project }: { project: Project }) {
   const { _id, url, icon, name, description } = project
+  const iconUrl = icon
+    ? urlForImage(icon)?.size(100, 100).auto('format').url() ?? '/icon.png'
+    : '/icon.png'
 
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
@@ -42,7 +45,7 @@ export function ProjectCard({ project }: { project: Project }) {
     >
       <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-md shadow-zinc-800/5 ring-1 ring-zinc-900/5 dark:border dark:border-zinc-700/50 dark:bg-zinc-800 dark:ring-0">
         <Image
-          src={urlForImage(icon)?.size(100, 100).auto('format').url()}
+          src={iconUrl}
           alt=""
           width={36}
           height={36}

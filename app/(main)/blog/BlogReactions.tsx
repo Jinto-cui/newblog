@@ -1,15 +1,10 @@
 'use client'
 
-import {
-  motion,
-  type MotionValue,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from 'framer-motion'
+import { motion, type MotionValue, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import Image from 'next/image'
 import React from 'react'
 
+import { apiFetch, showApiError } from '~/lib'
 import { prettifyNumber } from '~/lib/math'
 import { type Post } from '~/sanity/schemas/post'
 
@@ -47,12 +42,13 @@ export function BlogReactions({
         next[index]++
         return next
       })
-
-      const res = await fetch(`/api/reactions?id=${_id}&index=${index}`, {
-        method: 'PATCH',
-      })
-      const { data } = (await res.json()) as { data: number[] }
-      setCachedReactions(data)
+      // 服务端更新失败时，捕获并弹窗展示后端返回的统一异常（description）
+      try {
+        const data = await apiFetch<number[]>(`/posts/${_id}/reactions?index=${index}`, { method: 'PATCH' })
+        setCachedReactions(data)
+      } catch (e) {
+        showApiError(e)
+      }
     },
     [_id]
   )

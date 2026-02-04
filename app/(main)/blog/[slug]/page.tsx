@@ -2,10 +2,7 @@ import { type Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { BlogPostPage } from '~/app/(main)/blog/BlogPostPage'
-import { kvKeys } from '~/config/kv'
-import { env } from '~/env.mjs'
-import { url } from '~/lib'
-import { redis } from '~/lib/redis'
+import { apiFetch } from '~/lib'
 import { getBlogPost } from '~/sanity/queries'
 
 export const generateMetadata = async ({
@@ -58,42 +55,32 @@ export default async function BlogPage({
     notFound()
   }
 
-  let views: number
-  if (env.VERCEL_ENV === 'production') {
-    views = await redis.incr(kvKeys.postViews(post._id))
-  } else {
-    views = 30578
+  // 详情页打开时递增浏览量：
+  // - 改为请求后端 `POST /posts/{id}/views/incr`，返回最新计数
+  let views = 0
+  try {
+    const data = await apiFetch<number | { views: number }>(`/posts/${post._id}/views/incr`, { method: 'POST' })
+    views = typeof data === 'number' ? data : (data as { views: number }).views
+  } catch {
+    views = 0
   }
 
   let reactions: number[] = []
   try {
-    if (env.VERCEL_ENV === 'production') {
-      const res = await fetch(url(`/api/reactions?id=${post._id}`), {
-        next: {
-          tags: [`reactions:${post._id}`],
-        },
-      })
-      const data = await res.json()
-      if (Array.isArray(data)) {
-        reactions = data
-      }
-    } else {
-      reactions = Array.from({ length: 4 }, () =>
-        Math.floor(Math.random() * 50000)
-      )
+    // 拉取文章表情互动数据，保持返回为长度为 4 的计数数组
+    const data = await apiFetch<number[]>(`/posts/${post._id}/reactions`)
+    if (Array.isArray(data)) {
+      reactions = data
     }
   } catch (error) {
     console.error(error)
   }
 
   let relatedViews: number[] = []
+  // 相关文章的浏览量批量查询：与列表页一致，后端聚合返回
   if (typeof post.related !== 'undefined' && post.related.length > 0) {
-    if (env.VERCEL_ENV === 'development') {
-      relatedViews = post.related.map(() => Math.floor(Math.random() * 1000))
-    } else {
-      const postIdKeys = post.related.map(({ _id }) => kvKeys.postViews(_id))
-      relatedViews = await redis.mget<number[]>(...postIdKeys)
-    }
+    const ids = post.related.map((p) => p._id).join(',')
+    relatedViews = await apiFetch<number[]>(`/posts/views?ids=${ids}`)
   }
 
   return (

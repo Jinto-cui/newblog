@@ -33,7 +33,7 @@ export default function BlogLayout({
         </div>
       </QueryProvider>
 
-      <Analytics />
+      {process.env.NODE_ENV === 'production' && <Analytics />}
     </>
   )
 }

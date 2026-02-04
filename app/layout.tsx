@@ -6,6 +6,9 @@ import { ClerkProvider } from '@clerk/nextjs'
 import type { Metadata, Viewport } from 'next'
 
 import { ThemeProvider } from '~/app/(main)/ThemeProvider'
+// 全局统一错误 Toast：用于展示后端返回的统一异常描述（description），几秒后自动消失
+// 挂载在根布局，确保任何页面都可使用
+import { ApiErrorToast } from '~/components/ui/ApiErrorToast'
 import { url } from '~/lib'
 import { zhCN } from '~/lib/clerkLocalizations'
 import { sansFont } from '~/lib/font'
@@ -18,7 +21,7 @@ export const metadata: Metadata = {
     default: seo.title,
   },
   description: seo.description,
-  keywords: 'Cali,Cali Castle,郭晓楠,佐玩,创始人,CEO,开发者,设计师,细节控,创新',
+  keywords: 'Cali,Cali Castle,郭晓楠,佐玩,小白,JAVA,开发者,设计师,细节控,创新',
   manifest: '/site.webmanifest',
   robots: {
     index: true,
@@ -69,8 +72,30 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
+  const hasClerk = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
   return (
-    <ClerkProvider localization={zhCN}>
+    hasClerk ? (
+      <ClerkProvider localization={zhCN}>
+        <html
+          lang="zh-CN"
+          className={`${sansFont.variable} m-0 h-full p-0 font-sans antialiased`}
+          suppressHydrationWarning
+        >
+          <body className="flex h-full flex-col">
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="system"
+              enableSystem
+              disableTransitionOnChange
+            >
+              {children}
+              {/* 全局错误 Toast */}
+              <ApiErrorToast />
+            </ThemeProvider>
+          </body>
+        </html>
+      </ClerkProvider>
+    ) : (
       <html
         lang="zh-CN"
         className={`${sansFont.variable} m-0 h-full p-0 font-sans antialiased`}
@@ -84,9 +109,11 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             {children}
+            {/* 全局错误 Toast */}
+            <ApiErrorToast />
           </ThemeProvider>
         </body>
       </html>
-    </ClerkProvider>
+    )
   )
 }

@@ -7,10 +7,20 @@ import { Photos } from '~/app/(main)/Photos'
 import { Resume } from '~/app/(main)/Resume'
 import { PencilSwooshIcon } from '~/assets'
 import { Container } from '~/components/ui/Container'
+import { ErrorToastLoader } from '~/components/ui/ErrorToastLoader'
 import { getSettings } from '~/sanity/queries'
 
 export default async function BlogHomePage() {
-  const settings = await getSettings()
+  let settings: Awaited<ReturnType<typeof getSettings>> | null = null
+  let errorForToast: { title: string; description?: string } | null = null
+  try {
+    settings = await getSettings()
+  } catch (e) {
+    const message = (e as Error)?.message || '接口调用失败'
+    const description = (e as { description?: string })?.description || '请稍后再试或联系管理员'
+    // 不抛错，保证页面框架可渲染；在客户端提示 Toast
+    errorForToast = { title: message, description }
+  }
 
   return (
     <>
@@ -32,6 +42,9 @@ export default async function BlogHomePage() {
           <aside className="space-y-10 lg:sticky lg:top-8 lg:h-fit lg:pl-16 xl:pl-20">
             <Newsletter />
             {settings?.resume && <Resume resume={settings.resume} />}
+            {errorForToast && (
+              <ErrorToastLoader title={errorForToast.title} description={errorForToast.description} />
+            )}
           </aside>
         </div>
       </Container>

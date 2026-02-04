@@ -28,7 +28,8 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(await fetchGuestbookMessages())
   } catch (error) {
-    return NextResponse.json({ error }, { status: 400 })
+    const message = (error as Error)?.message ?? 'Bad request'
+    return NextResponse.json({ error: message }, { status: 400 })
   }
 }
 
@@ -96,6 +97,7 @@ export async function POST(req: NextRequest) {
       }
     )
   } catch (error) {
-    return NextResponse.json({ error }, { status: 400 })
+    const message = (error as Error)?.message ?? 'Bad request'
+    return NextResponse.json({ error: message }, { status: 400 })
   }
 }

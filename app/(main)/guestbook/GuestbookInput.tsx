@@ -20,6 +20,8 @@ import { CommentMarkdown } from '~/components/CommentMarkdown'
 import { RichLink } from '~/components/links/RichLink'
 import { ElegantTooltip } from '~/components/ui/Tooltip'
 import { type GuestbookDto } from '~/db/dto/guestbook.dto'
+import { jsonOrError } from '~/lib/fetch-json'
+import { showApiError } from '~/lib'
 
 const MAX_MESSAGE_LENGTH = 600
 const REWARDS_ID = 'guestbook-rewards'
@@ -68,7 +70,7 @@ export function GuestbookInput() {
           message,
         }),
       })
-      const data: GuestbookDto = await res.json()
+      const data: GuestbookDto = await jsonOrError<GuestbookDto>(res)
       return data
     },
     {
@@ -77,6 +79,9 @@ export function GuestbookInput() {
         setIsPreviewing(false)
         reward()
         signBook(data)
+      },
+      onError: (err) => {
+        showApiError(err)
       },
     }
   )

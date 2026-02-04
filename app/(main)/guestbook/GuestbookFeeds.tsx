@@ -12,6 +12,7 @@ import { useSnapshot } from 'valtio'
 import { CommentMarkdown } from '~/components/CommentMarkdown'
 import { type GuestbookDto } from '~/db/dto/guestbook.dto'
 import { parseDisplayName } from '~/lib/string'
+import { jsonOrError } from '~/lib/fetch-json'
 
 import { guestbookState, setMessages } from './guestbook.state'
 
@@ -70,8 +71,8 @@ export function GuestbookFeeds(props: { messages?: GuestbookDto[] }) {
     ['guestbook'],
     async () => {
       const res = await fetch('/api/guestbook')
-      const data = await res.json()
-      return data as GuestbookDto[]
+      const data = await jsonOrError<GuestbookDto[]>(res)
+      return data
     },
     {
       refetchInterval: 30000,

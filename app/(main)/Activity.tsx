@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import Image from 'next/image'
 import React from 'react'
 import { useQuery } from 'react-query'
+import { jsonOrError } from '~/lib/fetch-json'
+import { showApiError } from '~/lib'
 
 import { Tooltip } from '~/components/ui/Tooltip'
 
@@ -32,13 +34,16 @@ const appLabels: { [app: string]: string } = {
 export function Activity() {
   const { data } = useQuery<{ app: string }>(
     'activity',
-    () => fetch('/api/activity').then((res) => res.json()),
+    () => fetch('/api/activity').then((res) => jsonOrError<{ app: string }>(res)),
     {
       refetchInterval: 5000,
       enabled:
         typeof window === 'undefined'
           ? false
           : new URL(window.location.href).hostname === 'cali.so',
+      onError: (err) => {
+        showApiError(err)
+      },
     }
   )
   const [open, setOpen] = React.useState(false)
